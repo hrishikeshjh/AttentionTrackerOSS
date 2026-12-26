@@ -518,7 +518,7 @@ def train(args: argparse.Namespace) -> dict:
 
 # ── CLI ───────────────────────────────────────────────────────────────────────
 
-def _parse_args() -> argparse.Namespace:
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Train CognEn 1D-CNN behavior classifier")
     p.add_argument("--daisee",    type=str, default=None, help="DAiSEE root directory")
     p.add_argument("--engagenet", type=str, default=None, help="EngageNet root directory")
@@ -557,7 +557,7 @@ def _parse_args() -> argparse.Namespace:
     # Loss function options
     p.add_argument("--penalty-loss", dest="penalty_loss", action="store_true",
                    help="Use ConfusionPenaltyLoss instead of standard CrossEntropyLoss")
-    return p.parse_args()
+    return p.parse_args(argv)
 
 
 if __name__ == "__main__":

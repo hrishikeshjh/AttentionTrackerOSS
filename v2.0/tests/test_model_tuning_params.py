@@ -35,13 +35,30 @@ from training.tune_hyperparameters import run_tuning
 
 def test_train_classifier_tuning_arguments():
     """Verify that train_classifier exposes the hyperparameter arguments from parameters.md."""
-    # Test default values
-    parser_args = _parse_args()
+    # Test default values (pass argv explicitly so pytest's own arguments are
+    # not parsed by the training CLI parser).
+    parser_args = _parse_args([])
     assert parser_args.weight_decay == 1e-4
     assert parser_args.label_smoothing == 0.05
     assert parser_args.eta_min == 1e-5
     assert parser_args.clip_grad == 1.0
     assert parser_args.grad_accum_steps == 1
+
+
+def test_train_classifier_tuning_argument_overrides():
+    """Explicit CLI flags override the defaults."""
+    parser_args = _parse_args([
+        "--weight-decay", "0.01",
+        "--label-smoothing", "0.0",
+        "--eta-min", "1e-6",
+        "--clip-grad", "2.5",
+        "--grad-accum-steps", "4",
+    ])
+    assert parser_args.weight_decay == 0.01
+    assert parser_args.label_smoothing == 0.0
+    assert parser_args.eta_min == 1e-6
+    assert parser_args.clip_grad == 2.5
+    assert parser_args.grad_accum_steps == 4
 
 
 def test_train_yolo_dry_run():
