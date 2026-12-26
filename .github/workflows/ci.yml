@@ -306,8 +306,9 @@ jobs:
       # Lightweight tier only: numpy/pytest/scikit-learn/onnxruntime, no
       # torch/opencv/ultralytics/mediapipe/shapely/fastapi. Installing the
       # full ML stack (multi-GB, several minutes) is a separate, heavier
-      # addition -- test_tracking.py and test_v2_pipeline.py need it and are
-      # excluded, and the torch-dependent cases in test_integration.py skip.
+      # addition. test_tracking.py and test_v2_pipeline.py run here through
+      # SeatMapper's pure-Python geometry fallback (no shapely needed); the
+      # torch-dependent cases in test_integration.py still skip.
       # onnxruntime enables the ONNX contract checks in
       # tests/test_cross_language_contract.py (they skip without it).
       #
@@ -319,7 +320,7 @@ jobs:
         run: |
           sed -E 's/\[[^]]*\]//' server/requirements.txt > "$RUNNER_TEMP/constraints.txt"
           pip install -c "$RUNNER_TEMP/constraints.txt" numpy pytest scikit-learn onnxruntime
-      - run: pytest tests/ --ignore=tests/test_tracking.py --ignore=tests/test_v2_pipeline.py -v -rs
+      - run: pytest tests/ -v -rs
 
   v2-audit:
     needs: changes
